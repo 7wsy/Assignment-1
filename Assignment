@@ -1,0 +1,128 @@
+#include <iostream>
+#include <iomanip>
+#include <string>
+using namespace std;
+
+struct Subject {
+    string subjectName;
+    int credit;
+    double mark;
+    char grade;
+};
+
+struct Student {
+    string name;
+    int age;
+    Subject subjects[5];
+    int subjectCount;
+    double cpa;
+};
+
+
+char calculateGrade(double mark) {
+    if (mark >= 85) return 'A';
+    else if (mark >= 75) return 'B';
+    else if (mark >= 65) return 'C';
+    else if (mark >= 50) return 'D';
+    else return 'F';
+}
+
+double calculateCPA(Subject subjects[], int subjectCount) {
+    double totalPoints = 0.0;
+    int totalCredits = 0;
+    
+    for (int i = 0; i < subjectCount; i++) {
+        double point = 0.0;
+        switch (subjects[i].grade) {
+            case 'A': point = 4.0; break;
+            case 'B': point = 3.0; break;
+            case 'C': point = 2.0; break;
+            case 'D': point = 1.0; break;
+            case 'F': point = 0.0; break;
+        }
+        totalPoints += point * subjects[i].credit;
+        totalCredits += subjects[i].credit;
+    }
+    return totalCredits > 0 ? totalPoints / totalCredits : 0.0;
+}
+
+void inputStudent(Student &s) {
+    cout << "\nEnter student name: ";
+    getline(cin >> ws, s.name);
+    cout << "Enter age: ";
+    cin >> s.age;
+
+    cout << "Enter number of subjects (max 5): ";
+    cin >> s.subjectCount;
+    while (s.subjectCount < 1 || s.subjectCount > 5) {
+        cout << "Invalid! Enter between 1 and 5: ";
+        cin >> s.subjectCount;
+    }
+
+    for (int i = 0; i < s.subjectCount; i++) {
+        cout << "\n--- Subject " << i + 1 << " ---" << endl;
+        cout << "Subject name: ";
+        getline(cin >> ws, s.subjects[i].subjectName);
+
+        cout << "Credit hour: ";
+        cin >> s.subjects[i].credit;
+
+        cout << "Mark (0-100): ";
+        cin >> s.subjects[i].mark;
+        while (s.subjects[i].mark < 0 || s.subjects[i].mark > 100) {
+            cout << "Invalid mark! Enter again (0-100): ";
+            cin >> s.subjects[i].mark;
+        }
+
+        s.subjects[i].grade = calculateGrade(s.subjects[i].mark);
+    }
+
+    s.cpa = calculateCPA(s.subjects, s.subjectCount);
+}
+
+void displayStudent(const Student &s) {
+    cout << "\n=====================================" << endl;
+    cout << "Name: " << s.name << endl;
+    cout << "Age: " << s.age << endl;
+    cout << "CPA: " << fixed << setprecision(2) << s.cpa << endl;
+
+    cout << "\nSubjects Taken:" << endl;
+    cout << left << setw(20) << "Subject" 
+         << setw(10) << "Credit" 
+         << setw(10) << "Mark" 
+         << setw(10) << "Grade" << endl;
+    cout << "-------------------------------------" << endl;
+    for (int i = 0; i < s.subjectCount; i++) {
+        cout << left << setw(20) << s.subjects[i].subjectName
+             << setw(10) << s.subjects[i].credit
+             << setw(10) << s.subjects[i].mark
+             << setw(10) << s.subjects[i].grade << endl;
+    }
+}
+
+int main() {
+    Student students[10];
+    int studentCount;
+
+    cout << "Enter number of students (max 10): ";
+    cin >> studentCount;
+    while (studentCount < 1 || studentCount > 10) {
+        cout << "Invalid! Enter between 1 and 10: ";
+        cin >> studentCount;
+    }
+
+    for (int i = 0; i < studentCount; i++) {
+        cout << "\n===============================" << endl;
+        cout << "Enter details for Student " << i + 1 << endl;
+        cout << "===============================" << endl;
+        inputStudent(students[i]);
+    }
+
+    cout << "\n\n========= STUDENT LIST =========" << endl;
+    for (int i = 0; i < studentCount; i++) {
+        displayStudent(students[i]);
+    }
+
+    cout << "\nProgram ended successfully." << endl;
+    return 0;
+}
